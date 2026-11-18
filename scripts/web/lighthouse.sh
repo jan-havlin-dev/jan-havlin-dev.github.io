@@ -108,7 +108,7 @@ for _ in $(seq 1 40); do
 done
 curl -fsS --max-time 2 "$HOME_URL" >/dev/null
 
-# Lighthouse 13+ has no --chrome-path; chrome-launcher reads CHROME_PATH from the env.
+# Lighthouse 13+: chrome-launcher uses env CHROME_PATH (no --chrome-path flag).
 export CHROME_PATH="${CHROME_PATH:-$(node -e "console.log(require('@playwright/test').chromium.executablePath())")}"
 if [[ ! -x "$CHROME_PATH" ]]; then
   echo "Chrome binary missing or not executable: $CHROME_PATH" >&2

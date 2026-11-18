@@ -3,8 +3,7 @@ import { applyExtremeZoom } from './helpers';
 
 /*
  * PNG baselines must match CI: astro preview (PW_SERVER_MODE=preview), not dev.
- * Host WebKit on Ubuntu 24.04 can differ by ~1px from the Playwright noble image;
- * refresh via ./scripts/ci/update-playwright-snapshots.sh (uses that Docker image).
+ * Refresh: ./scripts/ci/update-playwright-snapshots.sh
  */
 test.describe('Extreme zoom visuals (mobile webkit baselines) @extreme-zoom-visual', () => {
   test.describe.configure({ mode: 'serial' });

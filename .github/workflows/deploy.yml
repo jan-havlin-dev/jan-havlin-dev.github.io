@@ -31,26 +31,22 @@ jobs:
 
   build:
     name: Build
-    # Host OS only pulls the container; WebKit/Chromium run inside Playwright noble
-    # (= Ubuntu 24.04), matching local snapshot baselines. Image tag must match
-    # package-lock @playwright/test (guarded by ensure-playwright unit test).
+    # Browsers run in this image (noble ≈ 24.04). Tag must match package-lock
+    # @playwright/test (tests/unit/ensure-playwright.test.ts).
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
       options: --user 1001 --ipc=host
-    # Keep well under GitHub's 6h default so a stuck install fails fast.
     timeout-minutes: 90
     needs: contact-worker-semgrep
     env:
-      # Image already has OS libs + browsers — skip apt --with-deps (10–15+ min).
       PLAYWRIGHT_SKIP_OS_DEPS: '1'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Detect package manager
         id: detect-package-manager
-        # In a job container ${{ github.workspace }} is the host path (/home/runner/...)
-        # while the repo is mounted at $GITHUB_WORKSPACE (/__w/...). Use cwd / relative paths.
+        # Job containers: ${{ github.workspace }} is the host path; repo is at cwd / $GITHUB_WORKSPACE.
         run: |
           if [ -f yarn.lock ]; then
             echo "manager=yarn" >> "$GITHUB_OUTPUT"
@@ -84,13 +80,6 @@ jobs:
       - name: Audit dependencies
         run: npm audit --audit-level=high
         working-directory: ${{ env.BUILD_PATH }}
-      - name: Ensure Playwright matches lockfile and browsers
-        # Same ensure entry as scripts/ci/local.sh (local runs this inside the same image
-        # via scripts/ci/run-in-playwright-image.sh). Install is a no-op check here (no apt);
-        # bump image tag when upgrading @playwright/test.
-        run: bash ./scripts/ci/ensure-playwright.sh
-        timeout-minutes: 5
-        working-directory: ${{ env.BUILD_PATH }}
       - name: Verify lint, format and test tooling
         run: |
           npx eslint --version
@@ -100,17 +89,14 @@ jobs:
       - name: Install contact worker dependencies
         run: npm ci
         working-directory: contact_worker
-      - name: Lint, format and test
-        run: bash ./scripts/all.sh
+      - name: Deploy gate
+        # Same scripts/ci/deploy-gate.sh as local.sh (ensure → all.sh → lighthouse).
+        run: bash ./scripts/ci/deploy-gate.sh
         working-directory: ${{ env.BUILD_PATH }}
         env:
           PW_WORKERS: '4'
           ALL_SH_CLEAN: '0'
           PW_SKIP_EXTREME_ZOOM_VISUAL: '0'
-      - name: Lighthouse budget
-        run: bash ./scripts/web/lighthouse.sh
-        working-directory: ${{ env.BUILD_PATH }}
-        env:
           LIGHTHOUSE_SKIP_BUILD: '1'
           LH_MAX_LCP_MS: '4000'
           LH_MIN_PERF_SCORE: '0.90'

@@ -1,14 +1,8 @@
 #!/usr/bin/env bash
-# Run a command inside the same Playwright Docker image Actions uses
-# (mcr.microsoft.com/playwright:v*-noble from package-lock).
+# Run a command in the Playwright CI image (lockfile version, noble).
+# Forwards only non-empty host env so script defaults (e.g. local Lighthouse budgets) stay.
 #
-# Usage:
 #   ./scripts/ci/run-in-playwright-image.sh -- <command> [args...]
-#   ./scripts/ci/run-in-playwright-image.sh npx playwright test ...
-#
-# Forwards only host env vars that are already set (non-empty), so script
-# defaults inside the container (e.g. stricter local Lighthouse budgets) stay intact.
-
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -30,7 +24,6 @@ if ! command -v docker >/dev/null 2>&1; then
 fi
 
 IMAGE="$(node "$SCRIPT_DIR/ensure-playwright.mjs" --print-docker-image)"
-
 echo "Playwright CI image: ${IMAGE}"
 
 docker_env=(

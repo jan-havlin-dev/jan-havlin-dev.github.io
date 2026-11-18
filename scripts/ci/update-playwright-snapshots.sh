@@ -12,11 +12,8 @@
 #   ./scripts/ci/update-playwright-snapshots.sh --update-snapshots e2e/
 #       → any extra args are passed to: playwright test --update-snapshots <args...>
 #
-# PW_SERVER_MODE defaults to preview so baselines match scripts/web/integration-tests.sh and CI
-# (playwright.config otherwise uses astro dev, which renders differently from build + preview).
-#
-# Mobile WebKit extreme-zoom baselines are refreshed inside the Playwright noble Docker image
-# (same as Actions). Host WebKit on Ubuntu 24.04 can differ by ~1px panel height.
+# PW_SERVER_MODE defaults to preview (CI / integration-tests.sh). Mobile-webkit
+# extreme-zoom refreshes inside the Playwright CI image via run-in-playwright-image.sh.
 
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -36,9 +33,7 @@ update_mobile_webkit_in_ci_image() {
       --update-snapshots
 }
 
-# Build once so each Playwright invocation below only spins up `astro preview`
-# (otherwise the webServer command rebuilds on every run and risks exceeding
-# Playwright's 15 s webServer.timeout).
+# One preview build for all host-side updates (avoids webServer rebuild per invocation).
 if [[ "$PW_SERVER_MODE" == "preview" ]]; then
   echo "Building site once for preview-mode webServer reuse..."
   npm run build
