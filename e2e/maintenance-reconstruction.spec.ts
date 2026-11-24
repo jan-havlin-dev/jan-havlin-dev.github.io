@@ -110,19 +110,69 @@ test.describe('maintenance reconstruction fixture', () => {
     expect(placement!).toBeGreaterThan(0.28);
     expect(placement!).toBeLessThan(0.4);
 
-    await page.setViewportSize({ width: 390, height: 844 });
-    const mobileBand = await page.evaluate(() => {
+    const desktopBand = await page.evaluate(() => {
       const copy = document.querySelector('.reconstruction-panel__copy');
       const panel = document.querySelector('.reconstruction-panel');
       if (!(copy instanceof HTMLElement) || !(panel instanceof HTMLElement)) {
         return null;
       }
-      const copyBox = copy.getBoundingClientRect();
-      const panelBox = panel.getBoundingClientRect();
-      return copyBox.width / panelBox.width;
+      return (
+        copy.getBoundingClientRect().width / panel.getBoundingClientRect().width
+      );
     });
-    expect(mobileBand).not.toBeNull();
-    expect(mobileBand!).toBeLessThanOrEqual(0.5);
+    expect(desktopBand).not.toBeNull();
+    expect(desktopBand!).toBeLessThanOrEqual(0.5);
+
+    for (const width of [320, 375, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      const mobile = await page.evaluate((returnLine) => {
+        const copy = document.querySelector('.reconstruction-panel__copy');
+        const panel = document.querySelector('.reconstruction-panel');
+        const headline = document.querySelector(
+          '.reconstruction-panel__headline',
+        );
+        const headlineTail = document.querySelector(
+          '.reconstruction-panel__headline-tail',
+        );
+        const line = [
+          ...document.querySelectorAll('.reconstruction-panel__info p'),
+        ].find((el) => el.textContent === returnLine);
+        if (
+          !(copy instanceof HTMLElement) ||
+          !(panel instanceof HTMLElement) ||
+          !(headline instanceof HTMLElement) ||
+          !(headlineTail instanceof HTMLElement) ||
+          !(line instanceof HTMLElement)
+        ) {
+          return null;
+        }
+        const headlinePx = Number.parseFloat(
+          getComputedStyle(headline).fontSize,
+        );
+        const linePx = Number.parseFloat(getComputedStyle(line).fontSize);
+        return {
+          bandRatio:
+            copy.getBoundingClientRect().width /
+            panel.getBoundingClientRect().width,
+          lineRects: line.getClientRects().length,
+          lineOverflows: line.scrollWidth > line.clientWidth + 1,
+          tailOverflows:
+            headlineTail.scrollWidth > headlineTail.clientWidth + 1,
+          headlinePx,
+          linePx,
+        };
+      }, RECONSTRUCTION_RETURN_LINE);
+      expect(mobile, `viewport ${width}`).not.toBeNull();
+      expect(mobile!.bandRatio, `viewport ${width} band`).toBeLessThanOrEqual(
+        0.56,
+      );
+      expect(mobile!.lineRects, `viewport ${width} lines`).toBe(1);
+      expect(mobile!.lineOverflows, `viewport ${width} line`).toBe(false);
+      expect(mobile!.tailOverflows, `viewport ${width} tail`).toBe(false);
+      expect(mobile!.linePx, `viewport ${width} hierarchy`).toBeLessThan(
+        mobile!.headlinePx * 0.8,
+      );
+    }
 
     const photo = page.locator('.reconstruction-panel img');
     await expect(photo).toHaveAttribute(

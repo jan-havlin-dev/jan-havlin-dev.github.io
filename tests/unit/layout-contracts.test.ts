@@ -862,6 +862,22 @@ describe('layout contracts: route maintenance panel look', () => {
     expect(css).toMatch(
       /\.reconstruction-panel__copy\s*\{[^}]*max-width:\s*50%/,
     );
+    expect(css).toMatch(
+      /@media\s*\(max-width:\s*640px\)\s*\{[\s\S]*?\.reconstruction-panel__copy\s*\{[^}]*max-width:\s*56%/,
+    );
+    expect(css).toMatch(
+      /@media\s*\(max-width:\s*640px\)\s*\{[\s\S]*?--reconstruction-headline-size:\s*clamp\(0\.92rem,\s*4\.2cqi,\s*1\.85rem\)/,
+    );
+    expect(css).toMatch(
+      /\.route-maintenance-panel__info p,\s*\.reconstruction-panel__info p\s*\{[^}]*white-space:\s*nowrap/,
+    );
+    expect(css).toContain('--panel-notice-info-size-ratio: 0.54');
+    expect(css).toMatch(
+      /font-size:\s*max\(\s*0\.7rem,\s*calc\(\s*var\(--panel-notice-headline-size\)\s*\*\s*var\(--panel-notice-info-size-ratio\)\s*\)\s*\)/,
+    );
+    expect(css).not.toMatch(
+      /\.route-maintenance-panel__info p,\s*\.reconstruction-panel__info p\s*\{[^}]*font-size:\s*clamp\(0\.9375rem/,
+    );
     expect(css).toContain(
       '--reconstruction-headline-size: clamp(1rem, 4.2cqi, 1.85rem)',
     );

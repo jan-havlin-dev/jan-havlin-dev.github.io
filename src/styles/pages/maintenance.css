@@ -110,6 +110,8 @@
   --panel-notice-band-pad-x-left: clamp(0.7rem, 2.4cqi, 1.1rem);
   --panel-notice-band-pad-x-right: clamp(1.1rem, 5.5cqi, 2rem);
   --panel-notice-info-gap: clamp(1.2rem, 3.8cqi, 1.55rem);
+  /* ~1rem when headline is at its 1.85rem ceiling; tracks the title on narrow. */
+  --panel-notice-info-size-ratio: 0.54;
 }
 
 .route-maintenance-panel__copy {
@@ -181,12 +183,18 @@
 .route-maintenance-panel__info p,
 .reconstruction-panel__info p {
   margin: 0;
-  font-size: clamp(0.9375rem, 2.85cqi, 1rem);
+  font-size: max(
+    0.7rem,
+    calc(
+      var(--panel-notice-headline-size) * var(--panel-notice-info-size-ratio)
+    )
+  );
   font-weight: 400;
   line-height: 1.4;
   letter-spacing: -0.005em;
   color: rgba(17, 17, 17, 0.68);
   -webkit-font-smoothing: antialiased;
+  white-space: nowrap;
   hyphens: none;
   -webkit-hyphens: none;
 }
@@ -303,8 +311,16 @@
     --panel-notice-band-pad-x-right: clamp(0.9rem, 5vw, 1.5rem);
   }
 
-  .route-maintenance-panel__info p,
-  .reconstruction-panel__info p {
-    font-size: 0.9375rem;
+  /*
+   * Phones only: nowrap headline + return line need a hair over 50% near
+   * 320px. Cap at 56%; a slightly lower headline floor and tighter pad keep
+   * the band near content width. Tablet/desktop stay at max-width: 50%.
+   */
+  .reconstruction-panel__copy {
+    --reconstruction-headline-size: clamp(0.92rem, 4.2cqi, 1.85rem);
+    --panel-notice-headline-size: var(--reconstruction-headline-size);
+    --panel-notice-band-pad-x-left: 0.5rem;
+    --panel-notice-band-pad-x-right: 0.7rem;
+    max-width: 56%;
   }
 }

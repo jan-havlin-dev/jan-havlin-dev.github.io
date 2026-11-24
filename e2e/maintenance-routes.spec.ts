@@ -29,6 +29,34 @@ test.describe('maintenance routes fixture', () => {
       page.getByText('Let the mechanics work…', { exact: true }),
     ).toBeVisible();
 
+    for (const width of [320, 375, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      const returnLine = await page.evaluate(() => {
+        const headline = document.querySelector(
+          '.route-maintenance-panel__headline',
+        );
+        const line = document.querySelector('.route-maintenance-panel__info p');
+        if (
+          !(headline instanceof HTMLElement) ||
+          !(line instanceof HTMLElement)
+        ) {
+          return null;
+        }
+        return {
+          lineRects: line.getClientRects().length,
+          overflows: line.scrollWidth > line.clientWidth + 1,
+          headlinePx: Number.parseFloat(getComputedStyle(headline).fontSize),
+          linePx: Number.parseFloat(getComputedStyle(line).fontSize),
+        };
+      });
+      expect(returnLine, `viewport ${width}`).not.toBeNull();
+      expect(returnLine!.lineRects, `viewport ${width} lines`).toBe(1);
+      expect(returnLine!.overflows, `viewport ${width} overflow`).toBe(false);
+      expect(returnLine!.linePx, `viewport ${width} hierarchy`).toBeLessThan(
+        returnLine!.headlinePx * 0.8,
+      );
+    }
+
     await expect(page.locator('.writing-category-picker')).toHaveCount(0);
 
     const bg = await panel.evaluate(
